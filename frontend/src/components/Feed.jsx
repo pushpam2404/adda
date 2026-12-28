@@ -1,10 +1,9 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Container from '@mui/material/Container';
-import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef } from 'react';
 import { useFeed } from '../hooks/useFeed.js';
+import Band from './Band.jsx';
 import Composer from './Composer.jsx';
 import FeedLoading from './FeedLoading.jsx';
 import PostCard from './PostCard.jsx';
@@ -25,28 +24,15 @@ export default function Feed({ username, onAuth, onError }) {
   }, [status, hasMore, loadMore]);
 
   return (
-    <Container
-      component="main"
-      maxWidth="sm"
-      sx={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 2 }}
-    >
+    <main>
       {username ? (
         <Composer username={username} onPosted={addPost} onError={onError} />
       ) : (
-        <Paper
-          sx={{
-            p: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 2,
-          }}
-        >
-          <Typography>Have a look around. Sign up to post, like and comment.</Typography>
-          <Button variant="contained" onClick={() => onAuth('signup')} sx={{ flexShrink: 0 }}>
-            Sign up
-          </Button>
-        </Paper>
+        <Band sx={{ color: 'text.primary' }}>
+          <Typography component="h2" sx={{ fontSize: { xs: 24, md: 32 }, lineHeight: 1.2 }}>
+            Pull up a chair. Everyone here talks in colour. Sign up and see which one is yours
+          </Typography>
+        </Band>
       )}
 
       {posts.map((post) => (
@@ -62,17 +48,21 @@ export default function Feed({ username, onAuth, onError }) {
 
       {status === 'loading' && <FeedLoading />}
       {status === 'error' && (
-        <Paper sx={{ p: 3, textAlign: 'center' }}>
-          <Typography sx={{ mb: 1 }}>The feed didn&apos;t load</Typography>
-          <Button onClick={loadMore}>Try again</Button>
-        </Paper>
+        <Band>
+          <Typography sx={{ mb: 2, fontSize: 24 }}>The feed didn&apos;t load</Typography>
+          <Button variant="contained" onClick={loadMore}>
+            Try again
+          </Button>
+        </Band>
       )}
       {status === 'ready' && posts.length === 0 && (
-        <Typography sx={{ color: 'text.secondary', py: 6, textAlign: 'center' }}>
-          Nobody has posted yet. Yours could be the first
-        </Typography>
+        <Band>
+          <Typography sx={{ fontSize: 24 }}>
+            Nobody has posted yet. Yours could be the first
+          </Typography>
+        </Band>
       )}
       <Box ref={endOfList} />
-    </Container>
+    </main>
   );
 }

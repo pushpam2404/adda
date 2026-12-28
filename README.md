@@ -1,6 +1,6 @@
 # Adda
 
-A small public feed: sign up, post some text or a photo, and like or comment on what other people share. "Adda" is the Hindi word for the spot where friends hang out. I built it for the 3W full stack internship task, with colours and layout cues from the TaskPlanet app.
+A small public feed: sign up, post some text or a photo, and like or comment on what other people share. "Adda" is the Hindi word for the spot where friends hang out. I built it for the 3W full stack internship task.
 
 **Live:** https://adda-3w.vercel.app (the API sleeps when nobody is using it, so the first load can take a minute)
 
@@ -48,6 +48,7 @@ npm run dev             # http://localhost:5173
 
 ## Choices worth knowing about
 
+- **A colour for every person.** An adda is about who's there, so your posts and comments fill the screen in your colour. It's worked out from the username, so nothing extra is stored. The brief points to TaskPlanet's Social page; I kept the shape of a social feed (post box on top, likes and comments under each post, a bottom bar on phones) and gave it a look of its own.
 - **Two collections.** The task allows only `users` and `posts`, so likes (usernames) and comments sit inside each post.
 - **Photos live in MongoDB.** Render's free disk is wiped on restart. The browser shrinks photos to 1280px first, and the feed query leaves the image bytes out.
 - **Paging by post id.** Asking for posts older than the last one seen stays fast on deep pages, and nothing repeats when someone posts while you scroll.

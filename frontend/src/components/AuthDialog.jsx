@@ -7,6 +7,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useActionState } from 'react';
 import { api } from '../lib/api.js';
+import { STRIPES } from '../lib/personColor.js';
 
 const COPY = {
   login: {
@@ -42,12 +43,21 @@ export default function AuthDialog({ mode, onModeChange, onSuccess, onClose }) {
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="auth-title">
+      <Box aria-hidden sx={{ display: 'flex', height: 24 }}>
+        {STRIPES.map((color) => (
+          <Box key={color} sx={{ flex: 1, bgcolor: color }} />
+        ))}
+      </Box>
       <Box
         component="form"
         action={submit}
         sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 3 }}
       >
-        <Typography id="auth-title" component="h2" sx={{ fontSize: 24, fontWeight: 600 }}>
+        <Typography
+          id="auth-title"
+          component="h2"
+          sx={{ fontSize: 32, fontWeight: 700, lineHeight: 1.1 }}
+        >
           {copy.title}
         </Typography>
         {message && <Alert severity="error">{message}</Alert>}

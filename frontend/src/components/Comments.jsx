@@ -6,8 +6,13 @@ import InputBase from '@mui/material/InputBase';
 import Typography from '@mui/material/Typography';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import { personColor } from '../lib/personColor.js';
 import { timeAgo } from '../lib/timeAgo.js';
-import UserAvatar from './UserAvatar.jsx';
+
+const outline = {
+  border: '1px solid',
+  borderColor: 'color-mix(in srgb, currentColor 45%, transparent)',
+};
 
 export default function Comments({ postId, username, onCount, onAuth, onError }) {
   const [comments, setComments] = useState(null);
@@ -37,19 +42,24 @@ export default function Comments({ postId, username, onCount, onAuth, onError })
   };
 
   return (
-    <Box sx={{ borderTop: 1, borderColor: 'divider', p: 2 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 2, maxWidth: 640 }}>
       {comments?.map((comment) => (
-        <Box key={comment._id} sx={{ display: 'flex', gap: 1.5, mb: 2 }}>
-          <UserAvatar username={comment.username} size={32} />
-          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
-              {comment.username}{' '}
-              <Typography component="span" sx={{ color: 'text.secondary', fontSize: 14 }}>
-                {timeAgo(comment.createdAt)}
-              </Typography>
-            </Typography>
-            <Typography sx={{ overflowWrap: 'anywhere' }}>{comment.text}</Typography>
-          </Box>
+        <Box
+          key={comment._id}
+          sx={{
+            ...personColor(comment.username),
+            ...outline,
+            alignSelf: 'start',
+            px: 2,
+            py: 1.25,
+            borderRadius: 1,
+          }}
+        >
+          <Typography sx={{ fontWeight: 700 }}>
+            {comment.username}{' '}
+            <Typography component="span">{timeAgo(comment.createdAt)}</Typography>
+          </Typography>
+          <Typography sx={{ fontSize: 18, overflowWrap: 'anywhere' }}>{comment.text}</Typography>
         </Box>
       ))}
       {username ? (
@@ -57,12 +67,13 @@ export default function Comments({ postId, username, onCount, onAuth, onError })
           component="form"
           onSubmit={send}
           sx={{
+            ...outline,
             display: 'flex',
-            bgcolor: 'background.default',
             borderRadius: 1,
             pl: 2,
             pr: 0.5,
             py: 0.5,
+            '&:focus-within': { borderColor: 'currentColor' },
           }}
         >
           <InputBase
@@ -71,18 +82,27 @@ export default function Comments({ postId, username, onCount, onAuth, onError })
             onChange={(event) => setText(event.target.value)}
             placeholder="Write a comment"
             slotProps={{ input: { 'aria-label': 'Comment', maxLength: 500 } }}
+            sx={{ color: 'inherit', fontSize: 18, '& input::placeholder': { opacity: 0.75 } }}
           />
           <IconButton
             type="submit"
-            color="primary"
+            color="inherit"
             aria-label="Send comment"
             disabled={!comments || !text.trim()}
+            sx={{ '&.Mui-disabled': { color: 'inherit', opacity: 0.5 } }}
           >
             <SendRounded />
           </IconButton>
         </Box>
       ) : (
-        <Button onClick={() => onAuth('login')}>Log in to comment</Button>
+        <Button
+          color="inherit"
+          variant="outlined"
+          onClick={() => onAuth('login')}
+          sx={{ alignSelf: 'start' }}
+        >
+          Log in to comment
+        </Button>
       )}
     </Box>
   );

@@ -3,13 +3,24 @@ import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useOptimistic, useState, useTransition } from 'react';
 import { api, imageUrl } from '../lib/api.js';
-import { timeAgo } from '../lib/timeAgo.js';
+import { personColor } from '../lib/personColor.js';
+import Band from './Band.jsx';
+import Byline from './Byline.jsx';
 import Comments from './Comments.jsx';
-import UserAvatar from './UserAvatar.jsx';
+
+// Short posts are set like a poster, longer ones at a size that's comfortable to read.
+const LONG_TEXT = 140;
+const shortText = {
+  fontSize: { xs: 29, md: 42 },
+  fontWeight: 600,
+  letterSpacing: '-0.015em',
+  lineHeight: 1.12,
+  maxWidth: '21em',
+};
+const longText = { fontSize: { xs: 20, md: 25 }, lineHeight: 1.4, maxWidth: '34em' };
 
 function likedByText({ likedBy, likeCount }) {
   const names = likedBy.slice(-2).toReversed();
@@ -54,25 +65,19 @@ export default function PostCard({ post, username, onChange, onAuth, onError }) 
   };
 
   return (
-    <Paper component="article" sx={{ overflow: 'hidden' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, pb: 1.5 }}>
-        <UserAvatar username={post.username} />
-        <Box>
-          <Typography component="h2" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
-            {post.username}
-          </Typography>
-          <Typography
-            component="time"
-            dateTime={post.createdAt}
-            sx={{ color: 'text.secondary', fontSize: 14 }}
-          >
-            {timeAgo(post.createdAt)}
-          </Typography>
-        </Box>
-      </Box>
-
+    <Band
+      component="article"
+      aside={<Byline username={post.username} time={post.createdAt} />}
+      sx={personColor(post.username)}
+    >
       {post.text && (
-        <Typography sx={{ px: 2, pb: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+        <Typography
+          sx={{
+            ...(post.text.length > LONG_TEXT ? longText : shortText),
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
+          }}
+        >
           {post.text}
         </Typography>
       )}
@@ -84,28 +89,35 @@ export default function PostCard({ post, username, onChange, onAuth, onError }) 
           loading="lazy"
           sx={{
             display: 'block',
-            width: 1,
-            aspectRatio: '4 / 3',
-            objectFit: 'contain',
-            bgcolor: '#f4f6fd',
+            mt: post.text ? 2 : 0.5,
+            minHeight: 160,
+            maxWidth: 1,
+            maxHeight: 560,
+            borderRadius: 1,
           }}
         />
       )}
 
-      {shown.likeCount > 0 && (
-        <Typography sx={{ color: 'text.secondary', px: 2, pt: 1.5, fontSize: 14 }}>
-          {likedByText(shown)}
-        </Typography>
-      )}
-      <Box sx={{ display: 'flex', gap: 1, p: 1, fontVariantNumeric: 'tabular-nums' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 1,
+          mt: 2,
+          ml: '-12px',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
         <Button
-          color={shown.liked ? 'secondary' : 'inherit'}
+          color="inherit"
           startIcon={shown.liked ? <FavoriteRounded /> : <FavoriteBorderRounded />}
           aria-pressed={shown.liked}
           aria-label={`Like, ${shown.likeCount} so far`}
           onClick={toggleLike}
+          sx={{ px: 1.5 }}
         >
-          {shown.likeCount}
+          Like {shown.likeCount}
         </Button>
         <Button
           color="inherit"
@@ -113,9 +125,13 @@ export default function PostCard({ post, username, onChange, onAuth, onError }) 
           aria-expanded={isOpen}
           aria-label={`Comments, ${post.commentCount} so far`}
           onClick={() => setIsOpen(!isOpen)}
+          sx={{ px: 1.5 }}
         >
-          {post.commentCount}
+          Comment {post.commentCount}
         </Button>
+        {shown.likeCount > 0 && (
+          <Typography sx={{ ml: 1.5, fontSize: 16 }}>{likedByText(shown)}</Typography>
+        )}
       </Box>
 
       {isOpen && (
@@ -129,6 +145,6 @@ export default function PostCard({ post, username, onChange, onAuth, onError }) 
           onError={onError}
         />
       )}
-    </Paper>
+    </Band>
   );
 }

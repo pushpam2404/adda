@@ -1,20 +1,36 @@
 import { createTheme } from '@mui/material/styles';
 
+// The top bar and every band share this, so their edges line up.
+export const pageWidth = {
+  width: { xs: 'calc(100% - 36px)', md: 'calc(100% - 80px)' },
+  maxWidth: 1120,
+  mx: 'auto',
+};
+
 export default createTheme({
   palette: {
-    primary: { main: '#2447d8' },
-    secondary: { main: '#cf3f12' },
-    background: { default: '#eaeffb', paper: '#ffffff' },
-    text: { primary: '#17213f', secondary: '#56607e' },
-    divider: '#dfe5f5',
+    primary: { main: '#141414' },
+    background: { default: '#ffffff', paper: '#ffffff' },
+    text: { primary: '#141414', secondary: '#595959' },
   },
-  shape: { borderRadius: 12 },
+  shape: { borderRadius: 6 },
   typography: {
-    fontFamily: "'Figtree Variable', sans-serif",
-    button: { textTransform: 'none', fontWeight: 600 },
+    fontFamily: "'Anek Latin Variable', sans-serif",
+    fontSize: 15,
+    button: { textTransform: 'none', fontWeight: 600, fontSize: 17 },
   },
   components: {
-    MuiButton: { defaultProps: { disableElevation: true } },
-    MuiPaper: { defaultProps: { elevation: 0 } },
+    MuiButtonBase: {
+      defaultProps: { disableRipple: true },
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': { outline: '2px solid currentColor', outlineOffset: 2 },
+        },
+      },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: { root: { minHeight: 44, paddingInline: 16 } },
+    },
   },
 });

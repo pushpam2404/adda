@@ -2,65 +2,50 @@ import AddRounded from '@mui/icons-material/AddRounded';
 import HomeRounded from '@mui/icons-material/HomeRounded';
 import LoginRounded from '@mui/icons-material/LoginRounded';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
+import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
-import Fab from '@mui/material/Fab';
-import Paper from '@mui/material/Paper';
+import { personColor } from '../lib/personColor.js';
 
 const tabStyle = {
   flexDirection: 'column',
   flex: 1,
-  typography: 'button',
-  fontSize: 12,
+  gap: 0.25,
+  fontFamily: 'inherit',
+  fontSize: 13,
   fontWeight: 600,
 };
 
-export default function BottomBar({ username, onAuth, onLogOut }) {
-  const startPost = () => {
-    if (username) {
-      document.getElementById('composer-text').focus();
-    } else {
-      onAuth('login');
-    }
-  };
+export default function BottomBar({ username, onAuth, onNewPost, onLogOut }) {
+  const postColor = username
+    ? personColor(username)
+    : { bgcolor: 'primary.main', color: 'common.white' };
 
   return (
-    <Paper
+    <Box
       component="nav"
-      square
       sx={{
-        display: { xs: 'flex', sm: 'none' },
+        display: { xs: 'flex', md: 'none' },
         position: 'fixed',
         inset: 'auto 0 0',
         zIndex: 'appBar',
         minHeight: 64,
         pb: 'env(safe-area-inset-bottom)',
-        bgcolor: 'primary.main',
-        color: 'common.white',
+        bgcolor: 'background.default',
+        borderTop: '1px solid #dcdcdc',
       }}
     >
       <ButtonBase sx={tabStyle} onClick={() => window.scrollTo({ top: 0 })}>
         <HomeRounded />
         Feed
       </ButtonBase>
-      <Fab
-        aria-label="New post"
-        color="secondary"
-        onClick={startPost}
-        sx={{
-          mt: '-24px',
-          border: '4px solid',
-          borderColor: 'background.default',
-          boxShadow: 0,
-          width: 64,
-          height: 64,
-        }}
-      >
+      <ButtonBase sx={{ ...tabStyle, ...postColor }} onClick={onNewPost}>
         <AddRounded />
-      </Fab>
+        New post
+      </ButtonBase>
       <ButtonBase sx={tabStyle} onClick={username ? onLogOut : () => onAuth('login')}>
         {username ? <LogoutRounded /> : <LoginRounded />}
         {username ? 'Log out' : 'Log in'}
       </ButtonBase>
-    </Paper>
+    </Box>
   );
 }

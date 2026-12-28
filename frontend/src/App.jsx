@@ -19,6 +19,13 @@ export default function App() {
     setAuthMode(null);
   };
   const logOut = () => changeSession(null);
+  const startPost = () => {
+    if (username) {
+      document.getElementById('composer-text').focus();
+    } else {
+      setAuthMode('login');
+    }
+  };
 
   useEffect(() => {
     const dropSession = () => {
@@ -30,11 +37,11 @@ export default function App() {
   }, []);
 
   return (
-    <Box sx={{ minHeight: '100dvh', pb: { xs: 12, sm: 6 } }}>
-      <TopBar username={username} onAuth={setAuthMode} onLogOut={logOut} />
+    <Box sx={{ minHeight: '100dvh', pb: { xs: 12, md: 6 } }}>
+      <TopBar username={username} onAuth={setAuthMode} onNewPost={startPost} onLogOut={logOut} />
       {/* Remounting on login or logout refetches the feed with the right "liked" flags. */}
       <Feed key={username} username={username} onAuth={setAuthMode} onError={setNotice} />
-      <BottomBar username={username} onAuth={setAuthMode} onLogOut={logOut} />
+      <BottomBar username={username} onAuth={setAuthMode} onNewPost={startPost} onLogOut={logOut} />
       {authMode && (
         <AuthDialog
           mode={authMode}
@@ -48,7 +55,7 @@ export default function App() {
         message={notice}
         autoHideDuration={5000}
         onClose={() => setNotice('')}
-        sx={{ bottom: { xs: 104, sm: 24 } }}
+        sx={{ bottom: { xs: 104, md: 24 } }}
       />
     </Box>
   );
