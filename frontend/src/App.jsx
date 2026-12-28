@@ -1,11 +1,11 @@
 import Box from '@mui/material/Box';
 import Snackbar from '@mui/material/Snackbar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AuthDialog from './components/AuthDialog.jsx';
 import BottomBar from './components/BottomBar.jsx';
 import Feed from './components/Feed.jsx';
 import TopBar from './components/TopBar.jsx';
-import { loadSession, saveSession } from './lib/api.js';
+import { loadSession, saveSession, SESSION_EXPIRED } from './lib/api.js';
 
 export default function App() {
   const [session, setSession] = useState(loadSession);
@@ -19,6 +19,15 @@ export default function App() {
     setAuthMode(null);
   };
   const logOut = () => changeSession(null);
+
+  useEffect(() => {
+    const dropSession = () => {
+      saveSession(null);
+      setSession(null);
+    };
+    window.addEventListener(SESSION_EXPIRED, dropSession);
+    return () => window.removeEventListener(SESSION_EXPIRED, dropSession);
+  }, []);
 
   return (
     <Box sx={{ minHeight: '100dvh', pb: { xs: 12, sm: 6 } }}>
