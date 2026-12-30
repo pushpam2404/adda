@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adda-3w.vercel.app/sitemap.xml
